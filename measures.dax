@@ -1,0 +1,7 @@
+Avg Energy = AVERAGE(dataset[energy])
+
+Avg Danceability = AVERAGE(dataset[danceability])
+
+Avg Valence = AVERAGE(dataset[valence])
+
+Avg Tempo = AVERAGE(dataset[tempo])
