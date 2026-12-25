@@ -2,7 +2,6 @@
 
 A Power BI dashboard exploring what makes music popular and what different genres sound like, using about 114,000 Spotify tracks.
 
-![The Sound Universe](sound-universe.png)
 
 ## Demo
 
@@ -25,6 +24,7 @@ https://github.com/user-attachments/assets/afa4334e-17cd-475b-8c5c-92e23c3e94ae
 
 ### The Sound Universe
 A custom animated visual built with Deneb (Vega). Each orbiting dot is a genre. Hover for details and click to explore its audio profile.
+![The Sound Universe](sound-universe.png)
 
 ## Findings
 - Average energy is 0.64, danceability 0.57, valence 0.47 and tempo 122.15 BPM.
