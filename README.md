@@ -6,7 +6,11 @@ A Power BI dashboard exploring what makes music popular and what different genre
 
 ## Demo
 
-<video src="demo.mov" controls muted playsinline width="100%"></video>
+
+
+https://github.com/user-attachments/assets/afa4334e-17cd-475b-8c5c-92e23c3e94ae
+
+
 
 ## Pages
 
