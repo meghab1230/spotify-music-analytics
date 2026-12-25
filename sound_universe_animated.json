@@ -1,0 +1,987 @@
+{
+ "width": {
+  "signal": "denebContainer.width"
+ },
+ "height": {
+  "signal": "denebContainer.height"
+ },
+ "autosize": "none",
+ "padding": 0,
+ "background": "transparent",
+ "signals": [
+  {
+   "name": "cx",
+   "update": "width/2"
+  },
+  {
+   "name": "cy",
+   "update": "height/2 + 28"
+  },
+  {
+   "name": "R",
+   "update": "max(70, min(width/2 - 330, (height - 300)/2))"
+  },
+  {
+   "name": "r0",
+   "update": "R*0.5"
+  },
+  {
+   "name": "t",
+   "value": 0,
+   "on": [
+    {
+     "events": {
+      "type": "timer",
+      "throttle": 40
+     },
+     "update": "t + 0.04"
+    }
+   ]
+  },
+  {
+   "name": "sel",
+   "value": null,
+   "on": [
+    {
+     "events": "@dot:click",
+     "update": "datum.g"
+    },
+    {
+     "events": "@core:click",
+     "update": "null"
+    }
+   ]
+  },
+  {
+   "name": "hovG",
+   "value": null,
+   "on": [
+    {
+     "events": "@dot:pointerover",
+     "update": "datum.g"
+    },
+    {
+     "events": "@dot:pointerout",
+     "update": "null"
+    }
+   ]
+  },
+  {
+   "name": "hovF",
+   "value": -1,
+   "on": [
+    {
+     "events": "@hit:pointerover",
+     "update": "datum.i"
+    },
+    {
+     "events": "@hit:pointerout",
+     "update": "-1"
+    }
+   ]
+  },
+  {
+   "name": "spin",
+   "value": 0,
+   "on": [
+    {
+     "events": {
+      "type": "timer",
+      "throttle": 40
+     },
+     "update": "hovG ? spin : spin + 0.0012"
+    }
+   ]
+  },
+  {
+   "name": "target",
+   "update": "length(data('stats')) ? [data('stats')[0].energy,data('stats')[0].danceability,data('stats')[0].valence,data('stats')[0].acousticness,data('stats')[0].instrumentalness] : [0,0,0,0,0]"
+  },
+  {
+   "name": "shown",
+   "value": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "on": [
+    {
+     "events": {
+      "type": "timer",
+      "throttle": 40
+     },
+     "update": "[shown[0] + (target[0] - shown[0])*0.12,shown[1] + (target[1] - shown[1])*0.12,shown[2] + (target[2] - shown[2])*0.12,shown[3] + (target[3] - shown[3])*0.12,shown[4] + (target[4] - shown[4])*0.12]"
+    }
+   ]
+  },
+  {
+   "name": "names",
+   "value": [
+    "Energy",
+    "Danceability",
+    "Valence",
+    "Acousticness",
+    "Instrumentalness"
+   ]
+  },
+  {
+   "name": "title",
+   "update": "!length(data('stats')) ? 'NO DATA' : data('stats')[0].count == 1 ? upper('' + data('chosen')[0].g) : data('stats')[0].count == 114 ? 'ALL GENRES' : data('stats')[0].count + ' GENRES'"
+  }
+ ],
+ "data": [
+  {
+   "name": "dataset"
+  },
+  {
+   "name": "clean",
+   "source": "dataset",
+   "transform": [
+    {
+     "type": "formula",
+     "as": "g",
+     "expr": "isValid(datum['genre']) ? datum['genre'] : datum['track_genre']"
+    },
+    {
+     "type": "formula",
+     "as": "t",
+     "expr": "isValid(datum['TrackCount']) ? datum['TrackCount'] : isValid(datum['tracks']) ? datum['tracks'] : isValid(datum['Count of track_id']) ? datum['Count of track_id'] : isValid(datum['Distinct count of track_id']) ? datum['Distinct count of track_id'] : datum['track_id']"
+    },
+    {
+     "type": "formula",
+     "as": "pop",
+     "expr": "isValid(datum['Popularity']) ? datum['Popularity'] : isValid(datum['popularity']) ? datum['popularity'] : datum['Average of popularity']"
+    },
+    {
+     "type": "formula",
+     "as": "ene",
+     "expr": "isValid(datum['Energy']) ? datum['Energy'] : isValid(datum['energy']) ? datum['energy'] : datum['Average of energy']"
+    },
+    {
+     "type": "formula",
+     "as": "dan",
+     "expr": "isValid(datum['Danceability']) ? datum['Danceability'] : isValid(datum['danceability']) ? datum['danceability'] : datum['Average of danceability']"
+    },
+    {
+     "type": "formula",
+     "as": "val",
+     "expr": "isValid(datum['Valence']) ? datum['Valence'] : isValid(datum['valence']) ? datum['valence'] : datum['Average of valence']"
+    },
+    {
+     "type": "formula",
+     "as": "aco",
+     "expr": "isValid(datum['Acousticness']) ? datum['Acousticness'] : isValid(datum['acousticness']) ? datum['acousticness'] : datum['Average of acousticness']"
+    },
+    {
+     "type": "formula",
+     "as": "ins",
+     "expr": "isValid(datum['Instrumentalness']) ? datum['Instrumentalness'] : isValid(datum['instrumentalness']) ? datum['instrumentalness'] : datum['Average of instrumentalness']"
+    },
+    {
+     "type": "formula",
+     "as": "energy_w",
+     "expr": "datum.ene * datum.t"
+    },
+    {
+     "type": "formula",
+     "as": "danceability_w",
+     "expr": "datum.dan * datum.t"
+    },
+    {
+     "type": "formula",
+     "as": "valence_w",
+     "expr": "datum.val * datum.t"
+    },
+    {
+     "type": "formula",
+     "as": "acousticness_w",
+     "expr": "datum.aco * datum.t"
+    },
+    {
+     "type": "formula",
+     "as": "instrumentalness_w",
+     "expr": "datum.ins * datum.t"
+    },
+    {
+     "type": "window",
+     "ops": [
+      "row_number"
+     ],
+     "as": [
+      "n"
+     ],
+     "sort": {
+      "field": "g"
+     }
+    },
+    {
+     "type": "joinaggregate",
+     "ops": [
+      "count"
+     ],
+     "as": [
+      "N"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "chosen",
+   "source": "clean",
+   "transform": [
+    {
+     "type": "filter",
+     "expr": "!sel || !indata('clean','g',sel) || datum.g == sel"
+    }
+   ]
+  },
+  {
+   "name": "stats",
+   "source": "chosen",
+   "transform": [
+    {
+     "type": "aggregate",
+     "fields": [
+      "energy_w",
+      "danceability_w",
+      "valence_w",
+      "acousticness_w",
+      "instrumentalness_w",
+      "t",
+      "g"
+     ],
+     "ops": [
+      "sum",
+      "sum",
+      "sum",
+      "sum",
+      "sum",
+      "sum",
+      "count"
+     ],
+     "as": [
+      "energy",
+      "danceability",
+      "valence",
+      "acousticness",
+      "instrumentalness",
+      "total",
+      "count"
+     ]
+    },
+    {
+     "type": "formula",
+     "as": "energy",
+     "expr": "datum['energy'] / datum.total"
+    },
+    {
+     "type": "formula",
+     "as": "danceability",
+     "expr": "datum['danceability'] / datum.total"
+    },
+    {
+     "type": "formula",
+     "as": "valence",
+     "expr": "datum['valence'] / datum.total"
+    },
+    {
+     "type": "formula",
+     "as": "acousticness",
+     "expr": "datum['acousticness'] / datum.total"
+    },
+    {
+     "type": "formula",
+     "as": "instrumentalness",
+     "expr": "datum['instrumentalness'] / datum.total"
+    }
+   ]
+  },
+  {
+   "name": "features",
+   "values": [
+    {
+     "i": 0,
+     "c": "#FFF59D"
+    },
+    {
+     "i": 1,
+     "c": "#A8E3EB"
+    },
+    {
+     "i": 2,
+     "c": "#FFF59D"
+    },
+    {
+     "i": 3,
+     "c": "#A8E3EB"
+    },
+    {
+     "i": 4,
+     "c": "#FFF59D"
+    }
+   ]
+  },
+  {
+   "name": "bars",
+   "transform": [
+    {
+     "type": "sequence",
+     "start": 0,
+     "stop": 90
+    },
+    {
+     "type": "formula",
+     "as": "i",
+     "expr": "floor(datum.data/18)"
+    },
+    {
+     "type": "formula",
+     "as": "j",
+     "expr": "datum.data % 18"
+    },
+    {
+     "type": "formula",
+     "as": "c",
+     "expr": "datum.i % 2 == 0 ? '#FFF59D' : '#A8E3EB'"
+    }
+   ]
+  },
+  {
+   "name": "stars",
+   "transform": [
+    {
+     "type": "sequence",
+     "start": 0,
+     "stop": 80
+    }
+   ]
+  }
+ ],
+ "marks": [
+  {
+   "type": "symbol",
+   "interactive": false,
+   "encode": {
+    "update": {
+     "x": {
+      "signal": "((datum.data*97.31 % 101)/101*width + t*(2 + datum.data % 4)) % width"
+     },
+     "y": {
+      "signal": "(datum.data*57.77 % 89)/89*height"
+     },
+     "size": {
+      "signal": "datum.data % 7 == 0 ? 10 : 3"
+     },
+     "fill": {
+      "value": "#A8E3EB"
+     },
+     "opacity": {
+      "signal": "0.15 + 0.3*abs(sin(t*0.8 + datum.data))"
+     }
+    }
+   },
+   "from": {
+    "data": "stars"
+   }
+  },
+  {
+   "type": "symbol",
+   "interactive": false,
+   "encode": {
+    "update": {
+     "x": {
+      "signal": "cx"
+     },
+     "y": {
+      "signal": "cy"
+     },
+     "size": {
+      "signal": "4*r0*r0*(1.05 + 0.05*sin(t*2.4))*(1.05 + 0.05*sin(t*2.4))"
+     },
+     "fill": {
+      "value": "#1DB954"
+     },
+     "opacity": {
+      "value": 0.07
+     }
+    }
+   }
+  },
+  {
+   "type": "arc",
+   "interactive": false,
+   "encode": {
+    "update": {
+     "x": {
+      "signal": "cx"
+     },
+     "y": {
+      "signal": "cy"
+     },
+     "innerRadius": {
+      "signal": "r0"
+     },
+     "outerRadius": {
+      "signal": "R"
+     },
+     "startAngle": {
+      "signal": "datum.i*2*PI/5 - PI/5 + 0.02"
+     },
+     "endAngle": {
+      "signal": "datum.i*2*PI/5 + PI/5 - 0.02"
+     },
+     "fill": {
+      "value": "#FFFFFF"
+     },
+     "opacity": {
+      "signal": "hovF == datum.i ? 0.11 : 0.045"
+     }
+    }
+   },
+   "from": {
+    "data": "features"
+   }
+  },
+  {
+   "type": "arc",
+   "interactive": false,
+   "encode": {
+    "update": {
+     "x": {
+      "signal": "cx"
+     },
+     "y": {
+      "signal": "cy"
+     },
+     "innerRadius": {
+      "signal": "r0"
+     },
+     "outerRadius": {
+      "signal": "r0 + (R-r0)*shown[datum.i]*(0.86 + 0.07*sin(t*(2 + 4*shown[0]) + datum.data*0.9) + 0.06*sin(t*3.1 - datum.data*0.37))"
+     },
+     "startAngle": {
+      "signal": "datum.i*2*PI/5 - PI/5 + 0.04 + datum.j*(2*PI/5 - 0.08)/18"
+     },
+     "endAngle": {
+      "signal": "datum.i*2*PI/5 - PI/5 + 0.04 + datum.j*(2*PI/5 - 0.08)/18 + (2*PI/5 - 0.08)/18*0.62"
+     },
+     "fill": {
+      "signal": "datum.c"
+     },
+     "opacity": {
+      "signal": "(hovF < 0 || hovF == datum.i ? 1 : 0.25)*0.85"
+     },
+     "cornerRadius": {
+      "value": 3
+     }
+    }
+   },
+   "from": {
+    "data": "bars"
+   }
+  },
+  {
+   "type": "arc",
+   "interactive": false,
+   "encode": {
+    "update": {
+     "x": {
+      "signal": "cx"
+     },
+     "y": {
+      "signal": "cy"
+     },
+     "innerRadius": {
+      "signal": "r0 + (R-r0)*shown[datum.i] - 1"
+     },
+     "outerRadius": {
+      "signal": "r0 + (R-r0)*shown[datum.i] + 3"
+     },
+     "startAngle": {
+      "signal": "datum.i*2*PI/5 - PI/5 + 0.04"
+     },
+     "endAngle": {
+      "signal": "datum.i*2*PI/5 + PI/5 - 0.04"
+     },
+     "fill": {
+      "signal": "datum.c"
+     },
+     "opacity": {
+      "signal": "hovF < 0 || hovF == datum.i ? 1 : 0.25"
+     }
+    }
+   },
+   "from": {
+    "data": "features"
+   }
+  },
+  {
+   "type": "arc",
+   "interactive": false,
+   "encode": {
+    "update": {
+     "x": {
+      "signal": "cx"
+     },
+     "y": {
+      "signal": "cy"
+     },
+     "innerRadius": {
+      "signal": "r0 + (R-r0)*shown[datum.i] - 6"
+     },
+     "outerRadius": {
+      "signal": "r0 + (R-r0)*shown[datum.i] + 9"
+     },
+     "startAngle": {
+      "signal": "datum.i*2*PI/5 - PI/5 + 0.04"
+     },
+     "endAngle": {
+      "signal": "datum.i*2*PI/5 + PI/5 - 0.04"
+     },
+     "fill": {
+      "signal": "datum.c"
+     },
+     "opacity": {
+      "signal": "hovF == datum.i ? 0.35 : 0.12 + 0.06*sin(t*2.4)"
+     }
+    }
+   },
+   "from": {
+    "data": "features"
+   }
+  },
+  {
+   "type": "arc",
+   "interactive": false,
+   "encode": {
+    "update": {
+     "x": {
+      "signal": "cx"
+     },
+     "y": {
+      "signal": "cy"
+     },
+     "innerRadius": {
+      "signal": "r0-8"
+     },
+     "outerRadius": {
+      "signal": "r0-6"
+     },
+     "startAngle": {
+      "signal": "t*0.7"
+     },
+     "endAngle": {
+      "signal": "t*0.7 + 1.6*PI"
+     },
+     "fill": {
+      "value": "#1DB954"
+     }
+    }
+   }
+  },
+  {
+   "type": "arc",
+   "interactive": false,
+   "encode": {
+    "update": {
+     "x": {
+      "signal": "cx"
+     },
+     "y": {
+      "signal": "cy"
+     },
+     "innerRadius": {
+      "signal": "r0-16"
+     },
+     "outerRadius": {
+      "signal": "r0-14"
+     },
+     "startAngle": {
+      "signal": "-t*0.45"
+     },
+     "endAngle": {
+      "signal": "-t*0.45 + PI"
+     },
+     "fill": {
+      "value": "#A8E3EB"
+     },
+     "opacity": {
+      "value": 0.5
+     }
+    }
+   }
+  },
+  {
+   "type": "text",
+   "interactive": false,
+   "encode": {
+    "update": {
+     "x": {
+      "signal": "cx + (R+40)*sin(datum.i*2*PI/5) + (datum.i == 0 ? 0 : datum.i < 3 ? 40 : -40)"
+     },
+     "y": {
+      "signal": "cy - (R+32)*cos(datum.i*2*PI/5) - 11"
+     },
+     "text": {
+      "signal": "names[datum.i]"
+     },
+     "fontSize": {
+      "signal": "16"
+     },
+     "fill": {
+      "value": "#A8E3EB"
+     },
+     "font": {
+      "value": "Times New Roman, serif"
+     },
+     "align": {
+      "signal": "datum.i == 0 ? 'center' : datum.i < 3 ? 'left' : 'right'"
+     },
+     "baseline": {
+      "value": "middle"
+     }
+    }
+   },
+   "from": {
+    "data": "features"
+   }
+  },
+  {
+   "type": "text",
+   "interactive": false,
+   "encode": {
+    "update": {
+     "x": {
+      "signal": "cx + (R+40)*sin(datum.i*2*PI/5) + (datum.i == 0 ? 0 : datum.i < 3 ? 40 : -40)"
+     },
+     "y": {
+      "signal": "cy - (R+32)*cos(datum.i*2*PI/5) + 13"
+     },
+     "text": {
+      "signal": "format(shown[datum.i], '.2f')"
+     },
+     "fontSize": {
+      "signal": "hovF == datum.i ? 36 : 28"
+     },
+     "fill": {
+      "value": "#FFF59D"
+     },
+     "font": {
+      "value": "Times New Roman, serif"
+     },
+     "align": {
+      "signal": "datum.i == 0 ? 'center' : datum.i < 3 ? 'left' : 'right'"
+     },
+     "baseline": {
+      "value": "middle"
+     },
+     "fontWeight": {
+      "value": "bold"
+     }
+    }
+   },
+   "from": {
+    "data": "features"
+   }
+  },
+  {
+   "type": "text",
+   "interactive": false,
+   "encode": {
+    "update": {
+     "x": {
+      "signal": "cx"
+     },
+     "y": {
+      "signal": "cy - r0*0.14"
+     },
+     "text": {
+      "signal": "hovF >= 0 ? format(target[hovF], '.2f') : title"
+     },
+     "fontSize": {
+      "signal": "hovF >= 0 ? r0*0.42 : min(r0*0.27, r0*2.2/max(1, length(title)))"
+     },
+     "fill": {
+      "value": "#FFFFFF"
+     },
+     "font": {
+      "value": "Times New Roman, serif"
+     },
+     "align": {
+      "value": "center"
+     },
+     "baseline": {
+      "value": "middle"
+     },
+     "fontWeight": {
+      "value": "bold"
+     }
+    }
+   }
+  },
+  {
+   "type": "text",
+   "interactive": false,
+   "encode": {
+    "update": {
+     "x": {
+      "signal": "cx"
+     },
+     "y": {
+      "signal": "cy + r0*0.22"
+     },
+     "text": {
+      "signal": "hovF >= 0 ? names[hovF] : length(data('stats')) ? format(data('stats')[0].total, ',') + ' tracks' : ''"
+     },
+     "fontSize": {
+      "signal": "max(11, r0*0.13)"
+     },
+     "fill": {
+      "value": "#FFF59D"
+     },
+     "font": {
+      "value": "Times New Roman, serif"
+     },
+     "align": {
+      "value": "center"
+     },
+     "baseline": {
+      "value": "middle"
+     }
+    }
+   }
+  },
+  {
+   "type": "text",
+   "interactive": false,
+   "encode": {
+    "update": {
+     "x": {
+      "signal": "cx"
+     },
+     "y": {
+      "signal": "cy + r0*0.48"
+     },
+     "text": {
+      "signal": "sel ? 'Click to see all' : ''"
+     },
+     "fontSize": {
+      "signal": "11"
+     },
+     "fill": {
+      "value": "#A8E3EB"
+     },
+     "font": {
+      "value": "Times New Roman, serif"
+     },
+     "align": {
+      "value": "center"
+     },
+     "baseline": {
+      "value": "middle"
+     }
+    }
+   }
+  },
+  {
+   "type": "arc",
+   "interactive": true,
+   "encode": {
+    "update": {
+     "x": {
+      "signal": "cx"
+     },
+     "y": {
+      "signal": "cy"
+     },
+     "innerRadius": {
+      "signal": "0"
+     },
+     "outerRadius": {
+      "signal": "r0-18"
+     },
+     "startAngle": {
+      "signal": "0"
+     },
+     "endAngle": {
+      "signal": "2*PI"
+     },
+     "fill": {
+      "value": "transparent"
+     },
+     "cursor": {
+      "signal": "sel ? 'pointer' : 'default'"
+     }
+    }
+   },
+   "name": "core"
+  },
+  {
+   "type": "arc",
+   "interactive": true,
+   "encode": {
+    "update": {
+     "x": {
+      "signal": "cx"
+     },
+     "y": {
+      "signal": "cy"
+     },
+     "innerRadius": {
+      "signal": "r0"
+     },
+     "outerRadius": {
+      "signal": "R"
+     },
+     "startAngle": {
+      "signal": "datum.i*2*PI/5 - PI/5"
+     },
+     "endAngle": {
+      "signal": "datum.i*2*PI/5 + PI/5"
+     },
+     "fill": {
+      "value": "transparent"
+     }
+    }
+   },
+   "name": "hit",
+   "from": {
+    "data": "features"
+   }
+  },
+  {
+   "type": "symbol",
+   "interactive": true,
+   "encode": {
+    "update": {
+     "x": {
+      "signal": "cx + (width/2 - 40)*sin(2*PI*(datum.n-1)/datum.N + spin)"
+     },
+     "y": {
+      "signal": "cy - (height/2 - 62)*cos(2*PI*(datum.n-1)/datum.N + spin)"
+     },
+     "size": {
+      "signal": "(datum.g == sel || datum.g == hovG) ? 260 : 25 + datum.pop*1.3"
+     },
+     "fill": {
+      "signal": "datum.g == sel ? '#1DB954' : datum.g == hovG ? '#FFFFFF' : datum.n % 2 ? '#A8E3EB' : '#FFF59D'"
+     },
+     "opacity": {
+      "signal": "(datum.g == sel || datum.g == hovG) ? 1 : 0.6"
+     },
+     "cursor": {
+      "value": "pointer"
+     },
+     "tooltip": {
+      "signal": "{'Genre': datum.g, 'Energy': format(datum.ene, '.2f'), 'Danceability': format(datum.dan, '.2f'), 'Popularity': format(datum.pop, '.1f')}"
+     }
+    }
+   },
+   "name": "dot",
+   "from": {
+    "data": "clean"
+   }
+  },
+  {
+   "type": "text",
+   "interactive": false,
+   "encode": {
+    "update": {
+     "x": {
+      "signal": "cx"
+     },q
+     "y": {
+      "signal": "24"
+     },
+    //  "text": {
+    //   "signal": "'THE SOUND UNIVERSE'"
+    //  },
+     "fontSize": {
+      "signal": "28"
+     },
+     "fill": {
+      "value": "#A8E3EB"
+     },
+     "font": {
+      "value": "Times New Roman, serif"
+     },
+     "align": {
+      "value": "center"
+     },
+     "baseline": {
+      "value": "middle"
+     },
+     "fontWeight": {
+      "value": "bold"
+     }
+    }
+   }
+  },
+  {
+   "type": "text",
+   "interactive": false,
+   "encode": {
+    "update": {
+     "x": {
+      "signal": "cx"
+     },
+     "y": {
+      "signal": "50"
+     },
+     "text": {
+      "signal": "hovG ? 'Click to explore ' + hovG : 'Each orbiting dot is a genre. Click one to explore its sound.'"
+     },
+     "fontSize": {
+      "signal": "14"
+     },
+     "fill": {
+      "value": "#D0D0D0"
+     },
+     "font": {
+      "value": "Times New Roman, serif"
+     },
+     "align": {
+      "value": "center"
+     },
+     "baseline": {
+      "value": "middle"
+     }
+    }
+   }
+  },
+  {
+   "type": "text",
+   "interactive": false,
+   "encode": {
+    "update": {
+     "x": {
+      "signal": "cx"
+     },
+     "y": {
+      "signal": "height - 12"
+     },
+     "text": {
+      "signal": "'Bright arc = exact average, 0 to 1. Moving bars are decorative. Bigger dots = more popular genres.'"
+     },
+     "fontSize": {
+      "signal": "12"
+     },
+     "fill": {
+      "value": "#9A9A9A"
+     },
+     "font": {
+      "value": "Times New Roman, serif"
+     },
+     "align": {
+      "value": "center"
+     },
+     "baseline": {
+      "value": "middle"
+     }
+    }
+   }
+  }
+ ]
+}
